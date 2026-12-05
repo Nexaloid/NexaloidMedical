@@ -1,0 +1,6 @@
+# word	score	pos	note
+# Reviewed corpus additions: terms mined from real clinical text rather than a published
+# word list. Same columns as medical_core_terms.tsv; the score is absolute.
+#
+# Empty for the first release. A term belongs here only after it was seen in text, checked
+# against the base dictionary, and given a score the release gate accepts.

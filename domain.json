@@ -1,0 +1,37 @@
+{
+  "schema": "nexaloid.domain.config.v1",
+  "name": "nexaloid-medical",
+  "domain": "medical",
+  "output_dir": "releases",
+  "bmes_dir": "../NexaloidBMES",
+  "compat": {
+    "core": ">=1.0.7,<2",
+    "plugin_abi": 2,
+    "artifact_format": "nxbmes.v3"
+  },
+  "dict": {
+    "path": "data/releases/domain_dicts/medical.tsv",
+    "build": [
+      "python",
+      "tools/build_medical_dict.py"
+    ],
+    "gate": [
+      "python",
+      "tools/check_medical_release.py",
+      "--nexaloid-dir",
+      "{core}"
+    ]
+  },
+  "entity": {
+    "model": "data/tasks/entity_medical/entity_medical_perceptron.json",
+    "cases": "data/tasks/entity_medical/holdout_frozen.jsonl",
+    "manifest": "data/tasks/entity_medical/manifest.json",
+    "min_margin": 90,
+    "min_decoder_f1": 0.78,
+    "min_decoder_precision": 0.82,
+    "min_runtime_precision": 0.9,
+    "min_runtime_f1": 0.62
+  },
+  "licenses": "THUOCL_medical: MIT\n\u672c\u4ed3\u5e93\u590d\u6838\u8bcd\u8868: Apache-2.0\n",
+  "core_dir": "../Nexaloid"
+}

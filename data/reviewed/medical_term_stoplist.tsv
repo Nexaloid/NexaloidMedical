@@ -1,0 +1,6 @@
+# word	reason	note
+# Explicit vetoes: the seed word list offers these, review rejected them. Keep this file
+# short and justified. A term belongs here when it is a sentence fragment, a proper name,
+# or a phrase that segments into whole medical words and does not need to stay whole.
+心肺复苏术	compositional_duplicate	心肺复苏 已是词，加“术”是剂型式后缀，切开不丢信息
+盐酸二甲双胍片	compositional_duplicate	盐酸/二甲双胍/片 是更自然的切法，药名不必整段

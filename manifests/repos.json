@@ -1,0 +1,5 @@
+{
+  "schema": "nexaloid.domain.repos.v1",
+  "name": "nexaloid-medical",
+  "kit_version": "1.0.0"
+}

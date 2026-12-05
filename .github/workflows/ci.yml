@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile Python
+        run: python -m py_compile domainkit/*.py tools/*.py runtime/*.py
+
+      - name: Validate config, kit and release manifests
+        run: python tools/validate_repo.py
+
+      # The dictionary build needs the THUOCL seed list and a Nexaloid checkout, neither of
+      # which belongs in this repository's CI. What CI can prove is that the committed
+      # dictionary still matches the reviewed baseline, so an edit without a baseline
+      # refresh cannot land.
+      - name: Check the committed dictionary against its baseline
+        run: python tools/check_medical_release.py --baseline-only

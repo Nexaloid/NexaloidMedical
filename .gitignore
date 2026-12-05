@@ -1,0 +1,20 @@
+# Generated derivatives of the dictionary build.
+# medical.tsv itself is tracked: it is the shipped artifact and the release gate reads it.
+# Everything else is rebuilt from the same inputs and only recorded in the manifest.
+data/releases/domain_dicts/*.audit.tsv
+data/releases/domain_dicts/*.rejects.tsv
+data/releases/domain_dicts/*.manifest.json
+
+# Release bundles: binaries are rebuildable, manifests and checksums are tracked
+releases/*/dict/*.tsv
+releases/*/entity/*.nxbmes
+releases/*/entity/*.manifest.json
+releases/*/lib/**
+releases/*.zip
+releases/.staging-*
+.deps/
+build/
+
+__pycache__/
+*.pyc
+.pytest_cache/
