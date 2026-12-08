@@ -111,10 +111,18 @@ def native_runtime_version(nexaloid_dir: Path) -> str | None:
 
 
 def _parse_version(text: str) -> tuple[int, int, int] | None:
-    match = re.match(r"^(\d+)\.(\d+)\.(\d+)", text.strip())
+    """Read the lower bound out of a version or range string.
+
+    Release manifests declare ranges (`>=2.0,<3`), so anchoring the match at the start
+    silently returned None and turned the compatibility check into a no-op -- a bundle could
+    claim `>=1.0,<2` and still load on a 2.0 runtime. Find the first version anywhere.
+    """
+    match = re.search(r"(\d+)\.(\d+)(?:\.(\d+))?", text.strip())
     if not match:
         return None
-    return (int(match.group(1)), int(match.group(2)), int(match.group(3)))
+    major, minor = int(match.group(1)), int(match.group(2))
+    patch = int(match.group(3)) if match.group(3) is not None else 0
+    return (major, minor, patch)
 
 
 def native_core_satisfies(nexaloid_dir: Path, required: str) -> bool | None:
@@ -152,11 +160,32 @@ def check_core_compat(manifest: dict, nexaloid_dir: Path) -> None:
         actual = _parse_version(actual_text)
         if required is None or actual is None or "dev" in actual_text:
             return
-        verdict = actual[:2] == required[:2] and actual >= required
+        verdict = actual[0] == required[0] and actual >= required
     if not verdict:
         raise RuntimeError(
             f"release requires core {required_text}, native runtime is {actual_text}"
+            + _unreleased_line_hint(required_text, actual_text)
         )
+
+
+def _unreleased_line_hint(required_text: str, actual_text: str) -> str:
+    """Explain a dated-vs-semver mismatch instead of printing two unexplained version strings.
+
+    A dated runtime (2026.1202.9) and a semver runtime (2.4.0) are different lines, and the dated
+    one is what a release publishes today. Without this, a reader cannot tell whether the bundle or
+    the installation is wrong.
+    """
+    required = _parse_version(str(required_text))
+    actual = _parse_version(str(actual_text))
+    if required is None or actual is None:
+        return ""
+    if actual[0] >= 2000 and required[0] < 2000:
+        return (
+            "; the published runtime reports the dated release line, so this bundle needs the "
+            "2.x line: build the core from source (cd core; zig build -Doptimize=ReleaseFast) "
+            "or use a bundle whose compat.core accepts the dated runtime"
+        )
+    return ""
 
 
 def _artifact_manifest(release_dir: Path, manifest: dict) -> dict:
