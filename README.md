@@ -4,6 +4,8 @@ Medical and health vocabulary for [Nexaloid](https://github.com/Nexaloid/Nexaloi
 medical terms with runtime scores, the reviewed tables they come from, and the gate that refuses a
 release it cannot verify.
 
+**English** · [中文](README.zh-CN.md)
+
 Nexaloid segments Chinese text with a general-purpose dictionary. Clinical text needs more. Terms
 such as `社区获得性肺炎`, `血液透析`, `窦性心律` and `不良反应` are either absent from the base
 dictionary or lose the shortest-path decision to a plausible split. This repository keeps those
