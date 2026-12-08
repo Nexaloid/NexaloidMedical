@@ -48,6 +48,28 @@ def parse_sums(path: Path) -> dict[str, str]:
     return entries
 
 
+def core_plugin_abi() -> int | None:
+    """The plugin ABI the sibling core accepts, or None when the core is not checked out.
+
+    This used to be the literal 2, so the validator kept approving a config the core had already
+    moved past — the same staleness that let an ABI-2 provider ship in a release while every gate
+    was green.
+    """
+    loader = (
+        Path(__file__).resolve().parents[2] / "Nexaloid" / "core" / "src" / "plugin" / "loader.zig"
+    )
+    if not loader.is_file():
+        return None
+    text = loader.read_text(encoding="utf-8")
+    minimum = re.search(r"const min_abi_version = (\d+);", text)
+    maximum = re.search(r"const max_abi_version = (\d+);", text)
+    if not minimum or not maximum:
+        return None
+    low, high = int(minimum.group(1)), int(maximum.group(1))
+    # A release targets one ABI, so only a single-version window can be stated as one number.
+    return low if low == high else high
+
+
 def validate(root: Path, config: dict) -> tuple[list[str], list[str]]:
     failures: list[str] = []
     warnings: list[str] = []
@@ -64,8 +86,15 @@ def validate(root: Path, config: dict) -> tuple[list[str], list[str]]:
         failures.append(
             "config.compat.core must be a semantic version or a range such as '>=1.0,<2'"
         )
-    if compat.get("plugin_abi") != 2:
-        failures.append("config.compat.plugin_abi must be 2")
+    expected_abi = core_plugin_abi()
+    if expected_abi is None:
+        warnings.append(
+            "cannot read the core's plugin ABI; config.compat.plugin_abi was not checked"
+        )
+    elif compat.get("plugin_abi") != expected_abi:
+        failures.append(
+            f"config.compat.plugin_abi must be {expected_abi} (the ABI this core accepts)"
+        )
     if compat.get("artifact_format") not in SUPPORTED_ARTIFACT_FORMATS:
         failures.append(
             f"config.compat.artifact_format {compat.get('artifact_format')!r} is not supported "
