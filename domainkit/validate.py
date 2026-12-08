@@ -70,9 +70,26 @@ def core_plugin_abi() -> int | None:
     return low if low == high else high
 
 
+def _require_working_range_parser(failures: list[str]) -> None:
+    """A parser that cannot read a range makes every compatibility check a no-op.
+
+    The regex used to be anchored at the start, so `>=2.0,<3` parsed to None and a bundle
+    claiming any range loaded on any core. Validate it here rather than discovering it again.
+    """
+    from . import loader
+
+    parsed = loader._parse_version(">=2.0,<3")
+    if parsed != (2, 0, 0):
+        failures.append(
+            f"domainkit.loader._parse_version('>=2.0,<3') returned {parsed!r}; "
+            "core compatibility checks would be no-ops"
+        )
+
+
 def validate(root: Path, config: dict) -> tuple[list[str], list[str]]:
     failures: list[str] = []
     warnings: list[str] = []
+    _require_working_range_parser(failures)
     name = config.get("name", "")
     compat = config.get("compat") or {}
     declared_core = str(compat.get("core", ""))
