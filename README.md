@@ -137,3 +137,7 @@ pilot.
 The earlier dictionary-as-labels experiment (decoder 0.987, runtime 0.0095) is kept in
 [`docs/entity-experiment.md`](docs/entity-experiment.md): it explains why the labels must
 be independent of the dictionary.
+
+The release is blocked on the corpus licence, not on the build. [`docs/release-blockers.md`](docs/release-blockers.md)
+records which sources were checked (CCKS/CMeEE/CBLUE: research-only; CMB: Apache-2.0 but QA,
+not spans), what would unblock a release, and the steps that follow.
