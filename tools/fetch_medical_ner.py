@@ -28,7 +28,7 @@ SOURCE = f"https://huggingface.co/datasets/{DATASET}"
 LICENSE = "no declared licence; competition data, internal research only"
 
 
-def fetch_page(split: str, offset: int, length: int, retries: int = 4) -> dict:
+def fetch_page(split: str, offset: int, length: int, retries: int = 8) -> dict:
     query = urllib.parse.urlencode(
         {"dataset": DATASET, "config": "default", "split": split, "offset": offset, "length": length}
     )
@@ -38,6 +38,13 @@ def fetch_page(split: str, offset: int, length: int, retries: int = 4) -> dict:
             request = urllib.request.Request(url, headers={"User-Agent": "nexaloid-fetch-ner"})
             with urllib.request.urlopen(request, timeout=90) as response:
                 return json.load(response)
+        except urllib.error.HTTPError as error:
+            # The datasets server rate-limits a long page walk; honour Retry-After and slow down.
+            if attempt + 1 == retries:
+                raise SystemExit(f"{url}: HTTP {error.code}") from error
+            wait = int(error.headers.get("Retry-After") or 0) or min(60, 5 * (attempt + 1))
+            print(f"{split}\t{offset}\tHTTP {error.code}, retrying in {wait}s")
+            time.sleep(wait)
         except (urllib.error.URLError, TimeoutError) as error:
             if attempt + 1 == retries:
                 raise SystemExit(f"{url}: {error}") from error
@@ -49,6 +56,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out-dir", type=Path, default=ROOT / "data" / "raw" / "ccks2019")
     parser.add_argument("--page-size", type=int, default=100)
+    parser.add_argument("--delay", type=float, default=0.5, help="seconds between pages")
     parser.add_argument("--splits", default="train,validation,test")
     args = parser.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -64,6 +72,7 @@ def main() -> int:
                 rows.append(entry["row"])
             offset += args.page_size
             print(f"{split}\t{min(offset, total)}/{total}")
+            time.sleep(args.delay)
         target = args.out_dir / f"{split}.jsonl"
         with target.open("w", encoding="utf-8", newline="\n") as handle:
             for row in rows:
