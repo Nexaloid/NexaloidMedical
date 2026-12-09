@@ -1,0 +1,31 @@
+{
+  "task": "medical entity boundary (CCKS 2019 labels)",
+  "source": "https://huggingface.co/datasets/doushabao4766/ccks_2019_ner_k_V3",
+  "license": "no declared licence; competition data, internal research only",
+  "source_sha256": {
+    "train": "ef9788dcec7be161d9b883ba519e02adace9a3789fe92e7e0a1d4d033300313f",
+    "dev": "3ba2999effd8c085e9106905b8267274adbec3102122e02ece50625f0b810b2e",
+    "test": "d4c7e10becccb012bb7221cef85460f8ff302f7c6ee3f0240a9d2adb77022a60"
+  },
+  "splits": {
+    "train": 4504,
+    "dev": 1192,
+    "test": 1723
+  },
+  "tag_counts": {
+    "1": 5530,
+    "2": 32728,
+    "3": 1311,
+    "4": 3665,
+    "5": 1705,
+    "6": 5202,
+    "7": 1191,
+    "8": 14103,
+    "9": 2307,
+    "10": 6227,
+    "11": 10099,
+    "12": 16904
+  },
+  "entity_type": "DISEASE",
+  "note": "the runtime predicts boundaries; the CCKS type ids are not preserved"
+}

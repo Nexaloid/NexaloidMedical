@@ -19,8 +19,14 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Medical entity experiment (docs/entity-experiment.md): the corpus, labels and weights
-# are derived/internal; the result is recorded, not shipped.
+# Medical entity pilot (docs/entity-experiment.md): the CCKS corpus, training text and
+# weights are internal; the frozen holdout, manifest and gazetteer are tracked so the gate
+# is reproducible.
 data/raw/
 data/tasks/entity_medical/
+data/tasks/entity_medical_ner/train.jsonl
+data/tasks/entity_medical_ner/dev.jsonl
+data/tasks/entity_medical_ner/test.jsonl
+data/tasks/entity_medical_ner/entity_medical_perceptron.json
 data/releases/bmes-medical/
+data/releases/bmes-medical-ner/

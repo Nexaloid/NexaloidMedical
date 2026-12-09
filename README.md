@@ -125,11 +125,15 @@ dictionary, which is why it can be distributed as-is.
 
 ## Status
 
-The dictionary is the shipped deliverable. A medical entity model is **not** shipped yet:
-the experiment in [`docs/entity-experiment.md`](docs/entity-experiment.md) shows why.
-Labelling the corpus with the shipped dictionary trains a decoder that scores 0.987 on
-its holdout, but the runtime plugin adds almost nothing (F1 0.0095) because the engine
-already returns those spans as `user_dict` tokens. A useful medical model needs an
-annotation source independent of the dictionary (CMeKG, reviewed clinical NER, or
-LLM-labelled clinical text) and a target beyond dictionary lookup. The tooling is kept
-as an experiment; no bundle is produced.
+The dictionary is the shipped deliverable. A medical entity **pilot** now exists:
+`tools/fetch_medical_ner.py` and `tools/build_medical_ner_data.py` use the CCKS 2019
+medical NER labels (internal research data, not redistributed), the generic BMES trainer
+produces a perceptron, and `tools/check_medical_entity_quality.py` gates it. Measured on
+the frozen holdout: decoder P 0.762 / R 0.721 / F1 0.741; runtime through the entity
+plugin at margin 35: P 0.748 / R 0.499 / F1 0.599. The bundle builds and loads, but
+**nothing is released**: the corpus has no declared licence and the model is an internal
+pilot.
+
+The earlier dictionary-as-labels experiment (decoder 0.987, runtime 0.0095) is kept in
+[`docs/entity-experiment.md`](docs/entity-experiment.md): it explains why the labels must
+be independent of the dictionary.

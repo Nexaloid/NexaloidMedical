@@ -39,3 +39,17 @@ wins first, and the provider is suppressed by design.
 
 The tooling stays in the repository as an experiment. It is not wired into `domain.json`
 and no medical bundle is produced.
+
+## Follow-up: independent labels make it work
+
+The CCKS 2019 medical NER set (6 entity types, BIO tags, 7,754 train / 2,001 dev / 2,795
+test rows) is independent of the dictionary. The same pipeline with those labels gives:
+
+| layer | P | R | F1 |
+|---|---:|---:|---:|
+| decoder, frozen holdout | 0.7619 | 0.7212 | **0.7410** |
+| runtime plugin, margin 35 | 0.7477 | 0.4992 | **0.5987** |
+
+The runtime now adds 2,066 correct spans that the dictionary did not cover. The pilot is
+still not released: the corpus has no declared licence and the model is internal.
+`tools/fetch_medical_ner.py` + `tools/build_medical_ner_data.py` reproduce it.

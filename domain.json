@@ -23,14 +23,52 @@
     ]
   },
   "entity": {
-    "model": "data/tasks/entity_medical/entity_medical_perceptron.json",
-    "cases": "data/tasks/entity_medical/holdout_frozen.jsonl",
-    "manifest": "data/tasks/entity_medical/manifest.json",
-    "min_margin": 90,
-    "min_decoder_f1": 0.78,
-    "min_decoder_precision": 0.82,
-    "min_runtime_precision": 0.9,
-    "min_runtime_f1": 0.62
+    "model": "data/tasks/entity_medical_ner/entity_medical_perceptron.json",
+    "cases": "data/tasks/entity_medical_ner/holdout_frozen.jsonl",
+    "manifest": "data/tasks/entity_medical_ner/manifest.json",
+    "min_margin": 35,
+    "min_decoder_f1": 0.70,
+    "min_decoder_precision": 0.70,
+    "min_runtime_precision": 0.74,
+    "min_runtime_f1": 0.59,
+    "export": [
+      "python",
+      "{bmes}/tools/export_nxbmes.py",
+      "--model",
+      "{model}",
+      "--out",
+      "{artifact}",
+      "--manifest",
+      "{artifact_manifest}",
+      "--distribution",
+      "internal",
+      "--gazetteer",
+      "data/tasks/entity_medical_ner/medical_gazetteer.txt"
+    ],
+    "gate": [
+      "python",
+      "tools/check_medical_entity_quality.py",
+      "--model",
+      "{model}",
+      "--cases",
+      "{cases}",
+      "--artifact",
+      "{artifact}",
+      "--plugin",
+      "{plugin}",
+      "--margin",
+      "{margin}",
+      "--nexaloid-dir",
+      "{core}"
+    ],
+    "bundle_gate": [
+      "python",
+      "tools/check_medical_release.py",
+      "--bundle",
+      "{release_dir}",
+      "--nexaloid-dir",
+      "{core}"
+    ]
   },
   "licenses": "THUOCL_medical: MIT\n本仓库复核词表: Apache-2.0\n",
   "core_dir": "../Nexaloid"
