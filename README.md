@@ -125,6 +125,11 @@ dictionary, which is why it can be distributed as-is.
 
 ## Status
 
-The dictionary is the first deliverable. A medical entity model (disease, drug, examination,
-dosage) and a self-contained domain release bundle are planned; nothing has been released for
-either yet, and this repository does not pretend otherwise.
+The dictionary is the shipped deliverable. A medical entity model is **not** shipped yet:
+the experiment in [`docs/entity-experiment.md`](docs/entity-experiment.md) shows why.
+Labelling the corpus with the shipped dictionary trains a decoder that scores 0.987 on
+its holdout, but the runtime plugin adds almost nothing (F1 0.0095) because the engine
+already returns those spans as `user_dict` tokens. A useful medical model needs an
+annotation source independent of the dictionary (CMeKG, reviewed clinical NER, or
+LLM-labelled clinical text) and a target beyond dictionary lookup. The tooling is kept
+as an experiment; no bundle is produced.

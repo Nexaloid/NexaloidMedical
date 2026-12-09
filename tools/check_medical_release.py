@@ -195,6 +195,40 @@ def check_cases(path: Path, dictionary: Path, Tokenizer, Mode) -> tuple[list[dic
     return mismatches, total
 
 
+def check_bundle(bundle_dir: Path, Tokenizer) -> dict:
+    """Load a release bundle the way a consumer would.
+
+    The dictionary gate loads the committed TSV, so it never exercises the bundle the
+    repository ships. The manifest is checked against the providers it declares first:
+    a bundle edited to claim a newer ABI than its binaries carry must fail here.
+    """
+    manifest_path = bundle_dir / "release.json"
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        declared = manifest.get("compat", {}).get("plugin_abi")
+        contradicting = [
+            f"{entry.get('name')} is ABI {entry.get('abi_version')}"
+            for entry in manifest.get("plugins", [])
+            if declared is not None and entry.get("abi_version") != declared
+        ]
+        if contradicting:
+            return {
+                "bundles": 1,
+                "failures": 1,
+                "detail": f"{bundle_dir.name}: manifest says plugin_abi {declared} but "
+                + "; ".join(contradicting),
+            }
+
+    tokenizer = Tokenizer()
+    try:
+        tokenizer.load_domain_bundle(str(bundle_dir))
+        return {"bundles": 1, "failures": 0, "detail": str(bundle_dir.name)}
+    except Exception as error:  # noqa: BLE001
+        return {"bundles": 1, "failures": 1, "detail": f"{bundle_dir.name}: {str(error)[:200]}"}
+    finally:
+        tokenizer.close()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Gate the medical dictionary before release.")
     parser.add_argument("--dict", type=Path, default=DEFAULT_DICT)
@@ -202,6 +236,7 @@ def main() -> int:
     parser.add_argument("--cases", type=Path, default=DEFAULT_CASES)
     parser.add_argument("--nexaloid-dir", type=Path, default=ROOT.parent / "Nexaloid")
     parser.add_argument("--core-terms", type=Path, default=DEFAULT_CORE_TERMS)
+    parser.add_argument("--bundle", type=Path, help="load this release bundle the way a consumer would")
     parser.add_argument("--write-baseline", action="store_true")
     parser.add_argument("--write-score-floors", type=Path)
     parser.add_argument(
@@ -222,6 +257,12 @@ def main() -> int:
         return 0
 
     Mode, Tokenizer = load_nexaloid(args.nexaloid_dir)
+    if args.bundle is not None:
+        # The dictionary span gate is its own releasekit step; this mode only asks whether
+        # the bundle about to be published loads the way a consumer would.
+        bundle = check_bundle(args.bundle, Tokenizer)
+        print(json.dumps({"bundle": bundle}, ensure_ascii=False))
+        return 1 if bundle["failures"] else 0
     spans = check_spans(rows, args.dict, Tokenizer, Mode, load_core_words(args.core_terms))
 
     if args.write_score_floors:

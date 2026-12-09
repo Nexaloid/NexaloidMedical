@@ -18,3 +18,9 @@ build/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Medical entity experiment (docs/entity-experiment.md): the corpus, labels and weights
+# are derived/internal; the result is recorded, not shipped.
+data/raw/
+data/tasks/entity_medical/
+data/releases/bmes-medical/
